@@ -67,6 +67,7 @@ button.danger { background: #dc2626; margin-left: 8px; }
 button.danger:hover { background: #b91c1c; }
 button.secondary { background: #6b7280; }
 button.secondary:hover { background: #4b5563; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 input {
   width: 100%;

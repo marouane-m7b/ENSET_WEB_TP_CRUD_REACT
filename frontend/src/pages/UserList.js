@@ -13,12 +13,17 @@ function UserList() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ nom: '', prenom: '', email: '' });
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const PER_PAGE = 10;
 
   const filtered = users.filter(u =>
     u.nom.toLowerCase().includes(search.toLowerCase()) ||
     u.prenom.toLowerCase().includes(search.toLowerCase()) ||
     u.email.toLowerCase().includes(search.toLowerCase())
   );
+
+  const totalPages = Math.ceil(filtered.length / PER_PAGE);
+  const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
   const fetchUsers = () => {
     setLoading(true);
@@ -110,7 +115,7 @@ function UserList() {
           <input
             placeholder="Rechercher par nom, prénom ou email..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => { setSearch(e.target.value); setPage(1); }}
             style={{ marginTop: 16, marginBottom: 0 }}
           />
           <table>
@@ -124,7 +129,7 @@ function UserList() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map(u => (
+            {paginated.map(u => (
               <tr key={u.id}>
                 <td>{u.id}</td>
                 <td>{u.nom}</td>
@@ -138,6 +143,14 @@ function UserList() {
             ))}
           </tbody>
           </table>
+
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16, justifyContent: 'center' }}>
+              <button className="secondary" onClick={() => setPage(p => p - 1)} disabled={page === 1}>← Précédent</button>
+              <span style={{ color: '#6b7280' }}>Page {page} / {totalPages}</span>
+              <button className="secondary" onClick={() => setPage(p => p + 1)} disabled={page === totalPages}>Suivant →</button>
+            </div>
+          )}
         </>}
       </div>
 
