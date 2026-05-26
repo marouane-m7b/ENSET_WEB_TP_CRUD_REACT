@@ -5,6 +5,7 @@ const API = 'http://localhost:5000/api/users';
 
 function UserList() {
   const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -12,9 +13,11 @@ function UserList() {
   const [form, setForm] = useState({ nom: '', prenom: '', email: '' });
 
   const fetchUsers = () => {
+    setLoading(true);
     axios.get(API)
       .then(res => setUsers(res.data))
-      .catch(() => setError('Impossible de contacter le serveur'));
+      .catch(() => setError('Impossible de contacter le serveur'))
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => { fetchUsers(); }, []);
@@ -83,8 +86,9 @@ function UserList() {
         </div>
 
         {error && <p className="error">{error}</p>}
+        {loading && <p style={{ color: '#6b7280', marginTop: 16 }}>Chargement...</p>}
 
-        <table>
+        {!loading && <table>
           <thead>
             <tr>
               <th>ID</th>
@@ -108,7 +112,7 @@ function UserList() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table>}
       </div>
 
       {showModal && (
