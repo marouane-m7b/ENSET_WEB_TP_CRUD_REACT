@@ -133,31 +133,38 @@ function UserList() {
             onChange={e => { setSearch(e.target.value); setPage(1); }}
             style={{ marginTop: 16, marginBottom: 0 }}
           />
-          <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nom</th>
-              <th>Prénom</th>
-              <th>Email</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginated.map(u => (
-              <tr key={u.id}>
-                <td>{u.id}</td>
-                <td>{u.nom}</td>
-                <td>{u.prenom}</td>
-                <td>{u.email}</td>
-                <td>
-                  <button onClick={() => openEdit(u)}>Modifier</button>
-                  <button className="danger" onClick={() => handleDelete(u.id, u.nom)}>Supprimer</button>
-                </td>
+          {filtered.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '40px 20px', color: '#6b7280' }}>
+              <h3 style={{ marginBottom: 8, color: '#374151' }}>Aucun utilisateur trouvé 😕</h3>
+              <p>Essayez de modifier votre recherche ou ajoutez un nouvel utilisateur.</p>
+            </div>
+          ) : (
+            <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Email</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-          </table>
+            </thead>
+            <tbody>
+              {paginated.map(u => (
+                <tr key={u.id}>
+                  <td>{u.id}</td>
+                  <td>{u.nom}</td>
+                  <td>{u.prenom}</td>
+                  <td>{u.email}</td>
+                  <td>
+                    <button onClick={() => openEdit(u)}>Modifier</button>
+                    <button className="danger" onClick={() => handleDelete(u.id, u.nom)}>Supprimer</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            </table>
+          )}
 
           {totalPages > 1 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16, justifyContent: 'center' }}>
