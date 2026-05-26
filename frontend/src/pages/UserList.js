@@ -72,7 +72,12 @@ function UserList() {
     <div className="container">
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2>Liste des utilisateurs</h2>
+          <h2>
+            Liste des utilisateurs
+            <span style={{ marginLeft: 10, background: '#4f46e5', color: 'white', borderRadius: 12, padding: '2px 10px', fontSize: 14 }}>
+              {users.length}
+            </span>
+          </h2>
           <button onClick={openCreate}>+ Ajouter</button>
         </div>
 
