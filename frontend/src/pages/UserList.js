@@ -66,9 +66,24 @@ function UserList() {
       .catch(() => setError('Erreur lors de la suppression'));
   };
 
+  const validateForm = () => {
+    if (form.nom.trim().length < 3) return "Le nom doit contenir au moins 3 caractères.";
+    if (form.prenom.trim().length < 3) return "Le prénom doit contenir au moins 3 caractères.";
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(form.email)) return "L'adresse email n'est pas valide.";
+    return null;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setFormError('');
+
+    const validationError = validateForm();
+    if (validationError) {
+      setFormError(validationError);
+      return;
+    }
+
     if (editing) {
       axios.put(`${API}/${editing.id}`, form)
         .then(() => { closeModal(); fetchUsers(); showToast('Utilisateur modifié'); })
