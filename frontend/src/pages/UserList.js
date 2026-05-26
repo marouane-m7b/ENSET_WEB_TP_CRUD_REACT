@@ -7,6 +7,7 @@ function UserList() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [toast, setToast] = useState('');
   const [formError, setFormError] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -28,6 +29,11 @@ function UserList() {
   };
 
   useEffect(() => { fetchUsers(); }, []);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 2500);
+  };
 
   const openCreate = () => {
     setEditing(null);
@@ -51,7 +57,7 @@ function UserList() {
   const handleDelete = (id, nom) => {
     if (!window.confirm(`Supprimer ${nom} ?`)) return;
     axios.delete(`${API}/${id}`)
-      .then(fetchUsers)
+      .then(() => { fetchUsers(); showToast('Utilisateur supprimé'); })
       .catch(() => setError('Erreur lors de la suppression'));
   };
 
@@ -60,14 +66,14 @@ function UserList() {
     setFormError('');
     if (editing) {
       axios.put(`${API}/${editing.id}`, form)
-        .then(() => { closeModal(); fetchUsers(); })
+        .then(() => { closeModal(); fetchUsers(); showToast('Utilisateur modifié'); })
         .catch(err => {
           const msg = err.response?.data?.message || 'Erreur serveur';
           setFormError(msg.includes('Duplicate') ? 'Cet email est déjà utilisé' : msg);
         });
     } else {
       axios.post(API, form)
-        .then(() => { closeModal(); fetchUsers(); })
+        .then(() => { closeModal(); fetchUsers(); showToast('Utilisateur créé'); })
         .catch(err => {
           const msg = err.response?.data?.message || 'Erreur serveur';
           setFormError(msg.includes('Duplicate') ? 'Cet email est déjà utilisé' : msg);
@@ -81,6 +87,11 @@ function UserList() {
 
   return (
     <div className="container">
+      {toast && (
+        <div style={{ background: '#16a34a', color: 'white', padding: '12px 20px', borderRadius: 8, marginBottom: 16, fontWeight: 500 }}>
+          ✅ {toast}
+        </div>
+      )}
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2>
