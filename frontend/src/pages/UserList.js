@@ -6,6 +6,7 @@ const API = 'http://localhost:5000/api/users';
 function UserList() {
   const [users, setUsers] = useState([]);
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ nom: '', prenom: '', email: '' });
@@ -20,26 +21,46 @@ function UserList() {
 
   const openCreate = () => {
     setEditing(null);
+    setFormError('');
     setForm({ nom: '', prenom: '', email: '' });
     setShowModal(true);
   };
 
   const openEdit = (user) => {
     setEditing(user);
+    setFormError('');
     setForm({ nom: user.nom, prenom: user.prenom, email: user.email });
     setShowModal(true);
   };
 
+  const closeModal = () => {
+    setShowModal(false);
+    setFormError('');
+  };
+
   const handleDelete = (id) => {
-    axios.delete(`${API}/${id}`).then(fetchUsers);
+    axios.delete(`${API}/${id}`)
+      .then(fetchUsers)
+      .catch(() => setError('Erreur lors de la suppression'));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setFormError('');
     if (editing) {
-      axios.put(`${API}/${editing.id}`, form).then(() => { setShowModal(false); fetchUsers(); });
+      axios.put(`${API}/${editing.id}`, form)
+        .then(() => { closeModal(); fetchUsers(); })
+        .catch(err => {
+          const msg = err.response?.data?.message || 'Erreur serveur';
+          setFormError(msg.includes('Duplicate') ? 'Cet email est déjà utilisé' : msg);
+        });
     } else {
-      axios.post(API, form).then(() => { setShowModal(false); fetchUsers(); });
+      axios.post(API, form)
+        .then(() => { closeModal(); fetchUsers(); })
+        .catch(err => {
+          const msg = err.response?.data?.message || 'Erreur serveur';
+          setFormError(msg.includes('Duplicate') ? 'Cet email est déjà utilisé' : msg);
+        });
     }
   };
 
@@ -88,13 +109,14 @@ function UserList() {
         <div className="modal-backdrop">
           <div className="modal">
             <h2>{editing ? 'Modifier' : 'Ajouter'} un utilisateur</h2>
+            {formError && <p className="error">{formError}</p>}
             <form onSubmit={handleSubmit}>
               <input name="nom" placeholder="Nom" value={form.nom} onChange={handleChange} required />
               <input name="prenom" placeholder="Prénom" value={form.prenom} onChange={handleChange} required />
               <input name="email" type="email" placeholder="Email" value={form.email} onChange={handleChange} required />
               <div className="modal-actions">
                 <button type="submit">{editing ? 'Modifier' : 'Créer'}</button>
-                <button type="button" className="secondary" onClick={() => setShowModal(false)}>Annuler</button>
+                <button type="button" className="secondary" onClick={closeModal}>Annuler</button>
               </div>
             </form>
           </div>
