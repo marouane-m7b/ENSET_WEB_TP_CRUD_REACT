@@ -38,7 +38,8 @@ function UserList() {
     setFormError('');
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = (id, nom) => {
+    if (!window.confirm(`Supprimer ${nom} ?`)) return;
     axios.delete(`${API}/${id}`)
       .then(fetchUsers)
       .catch(() => setError('Erreur lors de la suppression'));
@@ -102,7 +103,7 @@ function UserList() {
                 <td>{u.email}</td>
                 <td>
                   <button onClick={() => openEdit(u)}>Modifier</button>
-                  <button className="danger" onClick={() => handleDelete(u.id)}>Supprimer</button>
+                  <button className="danger" onClick={() => handleDelete(u.id, u.nom)}>Supprimer</button>
                 </td>
               </tr>
             ))}
