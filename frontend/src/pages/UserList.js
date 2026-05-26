@@ -11,6 +11,13 @@ function UserList() {
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ nom: '', prenom: '', email: '' });
+  const [search, setSearch] = useState('');
+
+  const filtered = users.filter(u =>
+    u.nom.toLowerCase().includes(search.toLowerCase()) ||
+    u.prenom.toLowerCase().includes(search.toLowerCase()) ||
+    u.email.toLowerCase().includes(search.toLowerCase())
+  );
 
   const fetchUsers = () => {
     setLoading(true);
@@ -88,7 +95,14 @@ function UserList() {
         {error && <p className="error">{error}</p>}
         {loading && <p style={{ color: '#6b7280', marginTop: 16 }}>Chargement...</p>}
 
-        {!loading && <table>
+        {!loading && <>
+          <input
+            placeholder="Rechercher par nom, prénom ou email..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            style={{ marginTop: 16, marginBottom: 0 }}
+          />
+          <table>
           <thead>
             <tr>
               <th>ID</th>
@@ -99,7 +113,7 @@ function UserList() {
             </tr>
           </thead>
           <tbody>
-            {users.map(u => (
+            {filtered.map(u => (
               <tr key={u.id}>
                 <td>{u.id}</td>
                 <td>{u.nom}</td>
@@ -112,7 +126,8 @@ function UserList() {
               </tr>
             ))}
           </tbody>
-        </table>}
+          </table>
+        </>}
       </div>
 
       {showModal && (
